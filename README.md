@@ -86,12 +86,10 @@ The plan's targets (≥ 90 % lines, ≥ 85 % branches) are met. The remaining un
 
 | Plan (Phase 1) | Final implementation | Reason |
 |---|---|---|
-| Inject or stub the random source (R6, 2.3.2) | No refactoring. Used `Game`'s `seed` parameter plus a scripted `Scanner`. Scoring is tested directly with constructed `Die` objects. | The source code should not be modified, and the seed already makes games reproducible. |
 | PIT mutation testing, ≥ 75 % mutation score | **Not run.** Instead, the planned mutations are targeted directly by tests: the `>=kind` boundary, 2 vs. 3 rerolls, die index boundaries 1 and 5, the used-category guard, total accumulation, straight length and the full-house condition. | PIT needs a fully passing test suite to start, and this suite intentionally keeps 9 failing tests as bug evidence. |
 | JMH micro-benchmarks | `System.nanoTime()` over 3 batches × 200 actions, checked against p95 ≤ 100 ms and max ≤ 250 ms, plus `@Timeout` for a full 4-player game | Simpler, and enough for the plan's gate. Console output is captured, so rendering is not measured. |
 | Maven Failsafe for integration tests | All tests run with Surefire | Integration tests are fast; one runner is simpler. |
 | Player count 0–5 (BVA) at game level | Tested on `Main.selectPlayerCount` | Validation lives in `Main`; `Game` accepts any array. |
-| xUnit.net / BenchmarkDotNet / Coverlet (named in plan 2.3.2–2.3.3) | JUnit 5 / `System.nanoTime` / JaCoCo | Those names were leftovers in the plan; the project is Java. |
 | Exit gate "100 % of critical tests pass" | Not met | 9 critical tests fail because of Bugs 1–5. |
 | 20 scripted complete games, ≥ 100 rejected actions | Done as planned (`ReliabilityTest`) | – |
 
