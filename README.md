@@ -8,14 +8,14 @@ The tests are in `src/test/java/com/sqt/`. The game source code (`src/main`) was
 
 | Test class | Covers | Tests | Failing (= bugs) |
 |---|---|---|---|
-| `BasicFunctionalityTest` | Req. 1: 1–4 players, turn order, 13 rounds, exit, rolls and rerolls | 19 | 2 |
+| `BasicFunctionalityTest` | Req. 1: 1–4 players, turn order, 13 rounds, menu boundaries 0–4, exit, rolls and rerolls | 21 | 2 |
 | `GameRulesTest` | Req. 2: all 13 score categories, reroll limit, sum of dots, scoring after rerolls | 53 | 6 |
 | `CategoriesAndValuesTest` | Req. 3: single use of categories, zero scores, totals, category selection | 34 | 1 |
-| `ReliabilityTest` | Plan 2.3.1: invalid input, 100 rejected actions, 20 complete games, restart, `Main` menu, `Die` | 24 | 0 |
-| `PerformanceTest` | Plan 2.3.3: 3 × 200 timed actions (p95 ≤ 100 ms, max ≤ 250 ms), full 4-player game | 7 | 0 |
+| `ReliabilityTest` | Plan 2.3.1: invalid input, 100 rejected actions (1 player), rejected actions in a 2-player game, 20 complete games, restart, `Main` menu, `Die` | 25 | 0 |
+| `PerformanceTest` | Plan 2.3.3: 3 × 200 timed actions (p95 ≤ 100 ms, max ≤ 250 ms); boundary scenarios 1/4 players, 0/5 dice selected, rounds 1–13, last category | 13 | 0 |
 | `TestSupport` | Helpers: `dice(3,3,3,2,2)`, scripted input (`GameScript`), console capture | – | – |
 | `TestExample` | Provided example | 1 | 0 |
-| **Total** | | **138** | **9** |
+| **Total** | | **147** | **9** |
 
 Design notes:
 - **Scoring:** scoring rules are unit-tested with fixed dice values. Parameterised tests (`@CsvSource`) check each category with qualifying dice, non-qualifying dice and boundary values (for example exactly 3 vs. exactly 2 of a kind).
@@ -87,8 +87,10 @@ The plan's targets (≥ 90 % lines, ≥ 85 % branches) are met. The remaining un
 | Plan (Phase 1) | Final implementation | Reason |
 |---|---|---|
 | PIT mutation testing, ≥ 75 % mutation score | **Not run.** Instead, the planned mutations are targeted directly by tests: the `>=kind` boundary, 2 vs. 3 rerolls, die index boundaries 1 and 5, the used-category guard, total accumulation, straight length and the full-house condition. | PIT needs a fully passing test suite to start, and this suite intentionally keeps 9 failing tests as bug evidence. |
-| JMH micro-benchmarks | `System.nanoTime()` over 3 batches × 200 actions, checked against p95 ≤ 100 ms and max ≤ 250 ms, plus `@Timeout` for a full 4-player game | Simpler, and enough for the plan's gate. Console output is captured, so rendering is not measured. |
+| JMH micro-benchmarks | `System.nanoTime()` over 3 batches × 200 actions, checked against p95 ≤ 100 ms and max ≤ 250 ms. The plan's boundary scenarios (1/4 players, 0/5 dice selected, round 1 and complete 13-round games, scoring the last category) each run 200 times against the same gate. | Simpler, and enough for the plan's gate. Console output is captured, so rendering is not measured. Timing whole runs of several actions is stricter than timing single actions. |
+| Rejected actions repeated for distinct players (2.3.1.2) | Done with 2 players: player 2's rejected actions are compared with a reference game using the same seed, so neither score sheet nor the turn order changes | – |
 | Maven Failsafe for integration tests | All tests run with Surefire | Integration tests are fast; one runner is simpler. |
 | Player count 0–5 (BVA) at game level | Tested on `Main.selectPlayerCount` | Validation lives in `Main`; `Game` accepts any array. |
+| xUnit.net / BenchmarkDotNet / Coverlet (named in plan 2.3.2–2.3.3) | JUnit 5 / `System.nanoTime` / JaCoCo | Those names were leftovers in the plan; the project is Java. |
 | Exit gate "100 % of critical tests pass" | Not met | 9 critical tests fail because of Bugs 1–5. |
 | 20 scripted complete games, ≥ 100 rejected actions | Done as planned (`ReliabilityTest`) | – |

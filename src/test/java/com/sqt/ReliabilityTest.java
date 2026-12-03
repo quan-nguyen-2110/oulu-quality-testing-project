@@ -120,6 +120,40 @@ class ReliabilityTest {
         }
 
         @Test
+        @DisplayName("with 2 players, rejected actions keep the current player and both score sheets unchanged")
+        void rejectedActionsInMultiPlayerGame() {
+            long seed = 5L;
+            // Reference: P1 scores CHANCE, P2 scores CHANCE, P1 exits in round 2
+            Player[] reference = players(2);
+            playGame(seed, reference, new GameScript().score(13).score(13).exit());
+            int outputOfReference = console.output().length();
+
+            // Same game, but player 2 makes rejected actions before scoring
+            GameScript script = new GameScript().score(13);
+            for (int i = 0; i < 10; i++) {
+                script.line("9").line("abc")                 // invalid menu choices
+                      .line("1").line("")                    // cancelled reroll
+                      .line("1").line("6")                   // invalid dice selection ...
+                      .line("")                              // ... then cancelled
+                      .line("3").line("14").line("");        // invalid category, then cancelled
+            }
+            Player[] players = players(2);
+            playGame(seed, players, script.score(13).exit());
+
+            for (int i = 0; i < 2; i++) {
+                assertEquals(reference[i].getScoreSheet().toString(), players[i].getScoreSheet().toString(),
+                        "Player " + (i + 1) + "'s score sheet was changed by player 2's rejected actions");
+            }
+            String output = console.output().substring(outputOfReference);
+            assertFalse(output.contains("Category already used!"),
+                    "CHANCE used by player 1 must still be free for player 2");
+            assertEquals(1, output.split("Round 1 of 13\\. Player 2's turn", -1).length - 1,
+                    "Rejected actions must not end or repeat player 2's turn");
+            assertTrue(output.contains("Round 2 of 13. Player 1's turn"),
+                    "After player 2 scores, the turn must pass to player 1 in round 2");
+        }
+
+        @Test
         @DisplayName("100 attempts to reuse a category never change the total")
         void repeatedReuseOfCategory() {
             ScoreSheet sheet = new ScoreSheet();

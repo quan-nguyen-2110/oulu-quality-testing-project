@@ -148,6 +148,19 @@ class BasicFunctionalityTest {
             assertTrue(players[0].getScoreSheet().isCategoryUsed(Category.CHANCE));
         }
 
+        @ParameterizedTest(name = "menu choice {0} is rejected and the turn continues")
+        @ValueSource(strings = { "4", "-1" })
+        void outOfRangeMenuChoiceIsRejected(String choice) {
+            // Valid menu options are 0..3, so 4 and -1 are the first invalid values (BVA)
+            Player[] players = players(1);
+            Game game = playGame(SEED, players, new GameScript().line(choice).score(13).exit());
+
+            assertEquals(1, console.count("Invalid input."), "Menu choice " + choice + " must be rejected");
+            assertTrue(players[0].getScoreSheet().isCategoryUsed(Category.CHANCE),
+                    "Player must still be able to finish the turn after an invalid menu choice");
+            assertEquals(2, game.getRound(), "The rejected choice must not end the game or skip the turn");
+        }
+
         @Test
         @DisplayName("exiting stops the game and no other player gets a turn")
         void exitStopsTheGame() {
