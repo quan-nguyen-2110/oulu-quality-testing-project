@@ -92,7 +92,3 @@ The plan's targets (≥ 90 % lines, ≥ 85 % branches) are met. The remaining un
 | Player count 0–5 (BVA) at game level | Tested on `Main.selectPlayerCount` | Validation lives in `Main`; `Game` accepts any array. |
 | Exit gate "100 % of critical tests pass" | Not met | 9 critical tests fail because of Bugs 1–5. |
 | 20 scripted complete games, ≥ 100 rejected actions | Done as planned (`ReliabilityTest`) | – |
-
-## 5. Other comments
-- **Open question:** whether a Yahtzee (e.g. [4,4,4,4,4]) should also count as a Full House is not defined in the README, so it is not tested.
-- **Unvalidated input to `Die.setValue`:** it accepts any value. A value outside 1–6 makes the scoring methods throw `ArrayIndexOutOfBoundsException`, and `Die.getASCIIDice` throws `IllegalStateException` (this is tested). This cannot happen through the game itself, so it is reported as a robustness note, not a bug.
